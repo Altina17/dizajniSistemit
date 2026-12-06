@@ -1,0 +1,8 @@
+{
+  "name": "pawrescue/pawrescue",
+  "description": "PawRescue - platformë digjitale për shpërndarjen e ushqimit për qentë në strehimore",
+  "type": "project",
+  "require": { "php": ">=8.1", "ext-pdo": "*" },
+  "scripts": { "test": ["@php tests/arkitektura.php", "@php tests/smoke.php"] },
+  "autoload": { "psr-4": { "PawRescue\\": "src/" } }
+}
