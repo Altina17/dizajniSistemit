@@ -1,0 +1,99 @@
+@startuml PawRescue_Modeli_Konceptual
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam nodesep 60
+skinparam ranksep 60
+hide circle
+hide methods
+hide empty members
+caption **Figura 1. Modeli konceptual i PawRescue**
+
+class Perdorues {
+  id : PerdoruesId
+  emri : String
+  email : String
+  telefoni : String
+  roli : RolType
+}
+class PaneliIKontrollit
+class Konfigurimi
+class PawRescue {
+  modaliteti : ModalitetType = normal
+}
+class Strehimore {
+  id : StrehimoreId
+  emri : String
+  adresa : String
+  qyteti : String
+  numriQenve : WholeNumber
+  verifikuar : Boolean = false
+}
+class Dhurate {
+  id : DhurateId
+  llojiUshqimit : UshqimType
+  sasiaKg : Decimal
+  data : Date
+  statusi : Status = premtuar
+}
+class Njoftim {
+  id : NjoftimId
+  mesazhi : String
+  lloji : NjoftimType
+  dataDergimit : DateTime
+  lexuar : Boolean = false
+}
+class Kerkese {
+  id : KerkeseId
+  llojiUshqimit : UshqimType
+  sasiaKg : Decimal
+  sasiaPlotesuarKg : Decimal = 0
+  urgjenca : Nivel = mesme
+  statusi : Status = hapur
+}
+class ArtikullInventari {
+  id : ArtikullId
+  llojiUshqimit : UshqimType
+  sasiaNeStok : Decimal = 0
+  praguMinimalKg : Decimal
+  dataSkadimit : Date
+  lokacioni : String
+}
+class Shperndarje {
+  id : ShperndarjeId
+  data : Date
+  sasiaKg : Decimal
+  menyraDergeses : DergesaType
+  statusi : Status = planifikuar
+}
+class Depo {
+  id : DepoId
+  emri : String
+  adresa : String
+  kapacitetiKg : Decimal
+}
+class Raport {
+  id : RaportId
+  periudhaFillim : Date
+  periudhaMbarim : Date
+  totaliKg : Decimal
+}
+
+Perdorues "*" -- "1" PaneliIKontrollit : ndërvepron me >
+PaneliIKontrollit "1" -- "1" PawRescue : kontrollon >
+PawRescue "1" -- "*" Strehimore : regjistron >
+PawRescue "1" -- "*" Kerkese : menaxhon >
+Strehimore "1" -- "*" Kerkese : publikon >
+Perdorues "1..*" -- "0..1" Strehimore : përfaqëson >
+Kerkese "1" -- "*" Shperndarje : plotësohet me >
+Perdorues "1" -- "*" Dhurate : jep >
+Perdorues "1" -- "*" Njoftim : merr >
+Dhurate "*" -- "1" ArtikullInventari : shton në >
+ArtikullInventari "1" -- "*" Shperndarje : furnizon >
+Konfigurimi "1" -- "*" Njoftim : cakton rregullat >
+Konfigurimi "1" -- "1..*" ArtikullInventari : cakton pragun e stokut >
+Njoftim "*" -- "1" Shperndarje : lajmëron për >
+Depo "1" -- "*" ArtikullInventari : ruan >
+Raport "1" -- "*" Shperndarje : përmban >
+@enduml
