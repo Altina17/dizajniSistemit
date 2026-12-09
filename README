@@ -1,84 +1,9 @@
 # PawRescue
 
 Platformë digjitale për shpërndarjen e ushqimit për qentë në strehimore.
+Projekt për lëndën Dizajni i Sistemit të Softuerit (UBT).
 
-Projekt për lëndën **Dizajni i Sistemit të Softuerit**, Kolegji UBT, 2026.
-
-## Anëtarët dhe tabela e përgjegjësive
-
-| Anëtari | Llogaria GitHub | Moduli | Paketat / klasat |
-|---|---|---|---|
-| Anëtari A: `Altina Rramanaj` | `Altina17` | **Inventari dhe Dhurimet** | `presentation/inventari`: `InventarController` · `business/inventari`: `InventarService`, `InventarServiceInterface`, `DhurimService`, `DonatorFactory`, `NjoftimStokuObserver` · `data/inventari`: `StokRepository`, `DhurimRepository`, entitetet `Ushqim`, `Stok`, `Donator`, `DonatorIndividual`, `DonatorKompani`, `Dhurim` |
-| Anëtari B: `Anita Fetahu` | `Anita065` | **Kërkesat dhe Shpërndarja** | `presentation/shperndarje`: `ShperndarjeController` · `business/shperndarje`: `ShperndarjeService`, `ShperndarjeServiceInterface`, `RacionStrategy`, `RacionSipasPeshes`, `RacionKushteTeVecanta`, `RacionCalculator` · `data/shperndarje`: `StrehimoreRepository`, `KerkeseRepository`, `DergeseRepository`, entitetet `Strehimore`, `Qen`, `Kerkese`, `ArtikullKerkese`, `Dergese`, `Vullnetar` |
-| Të dy | | Puna e përbashkët | `common/` (`Config`, `Database`, `Auth`, përjashtimet), `bootstrap.php`, `config/`, modeli konceptual, skema e bazës |
-
-## Stili arkitekturor
-
-Shtresor (prezantim, biznes, të dhëna). Çdo modul kalon nëpër të tria shtresat. Një shtresë thërret vetëm shtresën poshtë saj.
-
-## Bashkëpunimi mes moduleve
-
-- **B përdor A** (`InventarServiceInterface`): kontrollon disponueshmërinë e stokut dhe e zbret kur krijon një dërgesë.
-- **A përdor B** (`ShperndarjeServiceInterface`): pas një dhurimi merr kërkesat e hapura dhe sugjeron cilat mund të plotësohen tani.
-- Secili modul varet vetëm nga **ndërfaqja** e tjetrit, jo nga klasat konkrete.
-
-## Design patterns
-
-- **Strategy** (modul B): llogaritja e racionit ditor.
-- **Observer** (modul A): njoftim kur stoku bie nën prag.
-
-## Struktura e repozitorit
-
-```
-/docs
-  modeli-konceptual.puml   (+ PNG dhe përshkrimi me tekst)
-  SAD.md
-  DDD.md
-/src
-  presentation/  inventari/  shperndarja/
-  business/      inventari/  shperndarja/
-  data/          inventari/  shperndarja/
-README.md
-```
-
-## Rregullat e punës
-
-- Repozitori është publik; linku dorëzohet në Moodle.
-- Çdo anëtar bën commit me llogarinë e vet, rregullisht, për modulin e vet.
-- Renditja: modeli konceptual, SAD, DDD, kodi.
-
-## Si ta ekzekutoni (PHP 8.1+)
-
-```bash
-composer install            # ose: composer dump-autoload
-php tests/smoke.php         # teste të shpejta
-php bin/demo.php            # skenari i plotë në terminal
-php -S localhost:8000 -t public   # API (header: X-Api-Token, shih config/config.php)
-```
-
-Shembull: `curl -H "X-Api-Token: ndrysho-kete-token" localhost:8000/kerkesa/te-hapura`
-
-## Struktura e kodit (stili shtresor)
-
-```
-src/
-  presentation/  inventari/InventarController      shperndarje/ShperndarjeController
-  business/      inventari/    shërbimet, Factory, Observer
-                 shperndarje/  shërbimet, Strategy për racionin
-  data/          inventari/    repository + entitetet e modulit
-                 shperndarje/  repository + entitetet e modulit
-  common/        Config, Database, Auth, përjashtimet   (puna e përbashkët)
-```
-
-Rregulli i varësive: `presentation → business → data`. Entitetet e domenit (nga modeli konceptual) ndodhen në shtresën `data`, ndaj `data` nuk varet nga `business`, dhe `presentation` flet vetëm me shërbimet e `business`.
-
-Patterns: **Strategy** (racioni, modul B), **Observer** (stoku nën prag, modul A), **Factory** (donatorët, modul A).
-
-## Testet
-
-```bash
-composer test              # arkitektura + testet funksionale
-php tests/arkitektura.php  # kontrollon rregullin e shtresave dhe numrin e moduleve
-```
-
-Shih `docs/PERPUTHSHMERIA.md` për lidhjen kërkesë → kod.
+## Dokumentet
+- [Modeli konceptual](docs/modeli-konceptual.png)
+- [SAD](docs/sad-document.pdf)
+- [DDD](docs/DDD-document.pdf)
