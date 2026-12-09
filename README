@@ -1,9 +1,9 @@
 # PawRescue
 
 Platformë digjitale për shpërndarjen e ushqimit për qentë në strehimore.
-Projekt për lëndën Dizajni i Sistemit të Softuerit (UBT).
+Projekt për lëndën Dizajni i Sistemit të Softuerit.
 
 ## Dokumentet
-- [Modeli konceptual](docs/modeli-konceptual.png)
+- [Modeli konceptual](docs/Modeli_Konceptual.puml)
 - [SAD](docs/sad-document.pdf)
 - [DDD](docs/DDD-document.pdf)
