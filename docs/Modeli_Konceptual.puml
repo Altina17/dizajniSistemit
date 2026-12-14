@@ -1,14 +1,9 @@
-@startuml PawRescue_Modeli_Konceptual
+@startuml
+title PawRescue - Modeli konceptual
 skinparam monochrome true
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
-skinparam nodesep 60
-skinparam ranksep 60
 hide circle
-hide methods
-hide empty members
-caption **Figura 1. Modeli konceptual i PawRescue**
 
 class Perdorues {
   id : PerdoruesId
@@ -17,8 +12,13 @@ class Perdorues {
   telefoni : String
   roli : RolType
 }
+class DonatorIndividual {
+  mbiemri : String
+}
+class DonatorKompani {
+  numriFiskal : String
+}
 class PaneliIKontrollit
-class Konfigurimi
 class PawRescue {
   modaliteti : ModalitetType = normal
 }
@@ -44,14 +44,7 @@ class Njoftim {
   dataDergimit : DateTime
   lexuar : Boolean = false
 }
-class Kerkese {
-  id : KerkeseId
-  llojiUshqimit : UshqimType
-  sasiaKg : Decimal
-  sasiaPlotesuarKg : Decimal = 0
-  urgjenca : Nivel = mesme
-  statusi : Status = hapur
-}
+class Konfigurimi
 class ArtikullInventari {
   id : ArtikullId
   llojiUshqimit : UshqimType
@@ -59,6 +52,14 @@ class ArtikullInventari {
   praguMinimalKg : Decimal
   dataSkadimit : Date
   lokacioni : String
+}
+class Kerkese {
+  id : KerkeseId
+  llojiUshqimit : UshqimType
+  sasiaKg : Decimal
+  sasiaPlotesuarKg : Decimal = 0
+  urgjenca : Nivel = mesme
+  statusi : Status = hapur
 }
 class Shperndarje {
   id : ShperndarjeId
@@ -80,20 +81,23 @@ class Raport {
   totaliKg : Decimal
 }
 
-Perdorues "*" -- "1" PaneliIKontrollit : ndërvepron me >
-PaneliIKontrollit "1" -- "1" PawRescue : kontrollon >
-PawRescue "1" -- "*" Strehimore : regjistron >
-PawRescue "1" -- "*" Kerkese : menaxhon >
-Strehimore "1" -- "*" Kerkese : publikon >
-Perdorues "1..*" -- "0..1" Strehimore : përfaqëson >
-Kerkese "1" -- "*" Shperndarje : plotësohet me >
-Perdorues "1" -- "*" Dhurate : jep >
-Perdorues "1" -- "*" Njoftim : merr >
-Dhurate "*" -- "1" ArtikullInventari : shton në >
-ArtikullInventari "1" -- "*" Shperndarje : furnizon >
-Konfigurimi "1" -- "*" Njoftim : cakton rregullat >
-Konfigurimi "1" -- "1..*" ArtikullInventari : cakton pragun e stokut >
-Njoftim "*" -- "1" Shperndarje : lajmëron për >
-Depo "1" -- "*" ArtikullInventari : ruan >
-Raport "1" -- "*" Shperndarje : përmban >
+Perdorues <|-- DonatorIndividual
+Perdorues <|-- DonatorKompani
+
+Perdorues "*" -- "1" PaneliIKontrollit : ndervepron me
+PaneliIKontrollit "1" -- "1" PawRescue : kontrollon
+PawRescue "1" -- "*" Strehimore : regjistron
+PawRescue "1" -- "*" Kerkese : menaxhon
+Strehimore "1" -- "*" Kerkese : publikon
+Strehimore "0..1" -- "1..*" Perdorues : perfaqeson
+Perdorues "1" -- "*" Dhurate : jep
+Perdorues "1" -- "*" Njoftim : merr
+Dhurate "*" -- "1" ArtikullInventari : shton ne
+Njoftim "*" -- "1" Konfigurimi : cakton rregullat
+ArtikullInventari "1..*" -- "1" Konfigurimi : cakton pragun e stokut
+Njoftim "*" -- "1" Shperndarje : lajmeron per
+Kerkese "1" -- "*" Shperndarje : plotesohet me
+ArtikullInventari "1" -- "*" Shperndarje : furnizon
+ArtikullInventari "*" -- "1" Depo : ruan
+Shperndarje "*" -- "1" Raport : permban
 @enduml
