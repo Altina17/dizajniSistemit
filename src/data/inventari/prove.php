@@ -1,14 +1,30 @@
 <?php
 require 'vendor/autoload.php';
 
-use PawRescue\data\inventari\{Ushqim, Stok, DonatorIndividual, DonatorKompani, Dhurim};
+use PawRescue\common\Database;
+use PawRescue\common\StokIPamjaftueshemException;
+use PawRescue\data\inventari\{StokRepository, Stok};
+use PawRescue\business\inventari\{InventarService, NjoftimStokuObserver, DonatorFactory};
 
-$u = new Ushqim('Granula për qen', 'kg', 2.5);
-$s = new Stok(1, 100, new DateTimeImmutable('2027-03-01'), 20);
-$d1 = new DonatorIndividual('Arta', 'arta@mail.com', 'Krasniqi');
-$d2 = new DonatorKompani('PetShop', 'info@petshop.com', 'K12345678');
-$dh = new Dhurim(1, 1, 50, new DateTimeImmutable('today'));
+$pdo = Database::lidh('sqlite::memory:');
+$stoqet = new StokRepository($pdo);
+$inventari = new InventarService($stoqet, $pdo);
+$vezhguesi = new NjoftimStokuObserver();
+$inventari->attach($vezhguesi);
 
-echo "$u->lloji, stok $s->sasia $u->njesia, skadon " . $s->dataESkadences->format('Y-m-d') . PHP_EOL;
-echo "Donatorët: {$d1->tipi()}, {$d2->tipi()}" . PHP_EOL;
-echo "Dhurim: $dh->sasia kg" . PHP_EOL;
+$uid = $inventari->regjistroUshqim('Granula', 'kg');
+$stoqet->shtoStok(new Stok($uid, 50, new DateTimeImmutable('+10 days'), 20));
+$stoqet->shtoStok(new Stok($uid, 30, new DateTimeImmutable('+60 days'), 20));
+echo 'Stoku: ' . $inventari->sasiaTotale($uid) . PHP_EOL;
+
+$inventari->zbritStokun($uid, 65);
+echo 'Pas zbritjes 65: ' . $inventari->sasiaTotale($uid) . PHP_EOL;
+echo 'Njoftimi: ' . ($vezhguesi->mesazhet[0] ?? 'asnjë') . PHP_EOL;
+
+try {
+    $inventari->zbritStokun($uid, 100);
+} catch (StokIPamjaftueshemException $e) {
+    echo 'Refuzuar: ' . $e->getMessage() . PHP_EOL;
+}
+
+echo 'Factory: ' . DonatorFactory::krijo(['tipi' => 'kompani', 'emri' => 'PetShop', 'kontakti' => 'info@petshop.com'])->tipi() . PHP_EOL;
