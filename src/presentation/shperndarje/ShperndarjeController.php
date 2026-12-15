@@ -5,7 +5,6 @@ namespace PawRescue\presentation\shperndarje;
 
 use PawRescue\business\shperndarje\ShperndarjeService;
 
-/** Shtresa e prezantimit për modulin B. Varet vetëm nga shtresa business. */
 final class ShperndarjeController
 {
     public function __construct(private ShperndarjeService $sherbimi)
