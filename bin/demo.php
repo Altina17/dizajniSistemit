@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 
+
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../src/bootstrap.php';
 
-$app = ndertoAplikacionin('sqlite::memory:');
+$app = aplikacionITestit();
 $inv = $app['inventari'];
 $shp = $app['shperndarja'];
 
