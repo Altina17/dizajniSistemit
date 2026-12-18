@@ -17,7 +17,7 @@ function pohoj(string $emri, bool $kushti): void
 
 function aplikacion(): array
 {
-    $app = ndertoAplikacionin('sqlite::memory:');
+    $app = aplikacionITestit();
     $id = $app['inventari']->regjistroUshqim('Ushqim', 'kg');
     $app['inventarController']->regjistroDhurim([
         'donator' => ['tipi' => 'individ', 'emri' => 'Arta', 'kontakti' => 'a@x.test', 'mbiemri' => 'K'],
@@ -50,7 +50,7 @@ $shp = $app['shperndarja'];
 $k1 = $shp->krijoKerkese($sid, [['ushqim_id' => $uid, 'sasia' => 30]]);
 $k2 = $shp->krijoKerkese($sid, [['ushqim_id' => $uid, 'sasia' => 30]]);
 try {
-    $shp->krijoDergese([$k1, $k2]);   
+    $shp->krijoDergese([$k1, $k2]);   // 60 > 50
     pohoj('Dërgesa me stok të pamjaftueshëm refuzohet', false);
 } catch (StokIPamjaftueshemException) {
     pohoj('Dërgesa me stok të pamjaftueshëm refuzohet', true);
@@ -59,7 +59,7 @@ pohoj('Asgjë nuk ndryshon pas refuzimit', abs($app['inventari']->sasiaTotale($u
 $d = $shp->krijoDergese([$k1]);
 pohoj('Dërgesa e vlefshme zbret stokun', abs($app['inventari']->sasiaTotale($uid) - 20.0) < 1e-9);
 try {
-    $shp->njoftoMbiDergese($d, 'e_dorezuar');  
+    $shp->njoftoMbiDergese($d, 'e_dorezuar');   // kalim i palejuar: e_planifikuar → e_dorezuar
     pohoj('Kalimi i palejuar i statusit refuzohet', false);
 } catch (\PawRescue\common\PawRescueException) {
     pohoj('Kalimi i palejuar i statusit refuzohet', true);
@@ -81,7 +81,7 @@ pohoj('Strategy: racioni bazë', abs($shp->llogaritRacionin($q1) - 250.0) < 1e-9
 pohoj('Strategy: racioni me kushte të veçanta +20%', abs($shp->llogaritRacionin($q2) - 300.0) < 1e-9);
 
 
-$app = ndertoAplikacionin('sqlite::memory:');
+$app = aplikacionITestit();
 $uid = $app['inventari']->regjistroUshqim('Ushqim', 'kg');
 $sid = $app['shperndarja']->regjistroStrehimore('S', 'Adresa', 10);
 $kid = $app['shperndarja']->krijoKerkese($sid, [['ushqim_id' => $uid, 'sasia' => 30]]);

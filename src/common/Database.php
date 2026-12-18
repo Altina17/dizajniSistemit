@@ -8,6 +8,11 @@ use PDO;
 
 final class Database
 {
+    private const TABELAT = [
+        'artikuj_kerkese', 'kerkesa', 'dergesa', 'vullnetare', 'qen', 'strehimore',
+        'dhurime', 'donatore', 'stoqe', 'ushqime',
+    ];
+
     public static function lidh(?string $dsn = null): PDO
     {
         $pdo = new PDO(
@@ -20,38 +25,99 @@ final class Database
         return $pdo;
     }
 
+    
     public static function krijoSkemen(PDO $pdo): void
     {
-        $pdo->exec('PRAGMA foreign_keys = ON');
-        $pdo->exec(<<<'SQL'
-CREATE TABLE IF NOT EXISTS ushqime (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, lloji TEXT NOT NULL, njesia TEXT NOT NULL, cmimi_per_kg REAL NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS stoqe (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, ushqim_id INTEGER NOT NULL REFERENCES ushqime(id),
-    sasia REAL NOT NULL, data_skadences TEXT NOT NULL, prag_minimal REAL NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS donatore (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, tipi TEXT NOT NULL, emri TEXT NOT NULL, kontakti TEXT NOT NULL,
-    mbiemri TEXT NULL, numri_fiskal TEXT NULL);
-CREATE TABLE IF NOT EXISTS dhurime (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, donator_id INTEGER NOT NULL REFERENCES donatore(id),
-    ushqim_id INTEGER NOT NULL REFERENCES ushqime(id), sasia REAL NOT NULL, data TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS strehimore (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, emri TEXT NOT NULL, adresa TEXT NOT NULL,
-    kapaciteti INTEGER NOT NULL, kontakti TEXT NULL);
-CREATE TABLE IF NOT EXISTS qen (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, strehimore_id INTEGER NOT NULL REFERENCES strehimore(id),
-    emri TEXT NOT NULL, pesha REAL NOT NULL, mosha INTEGER NOT NULL, kushte_te_vecanta TEXT NULL);
-CREATE TABLE IF NOT EXISTS vullnetare (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, emri TEXT NOT NULL, telefoni TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS dergesa (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, statusi TEXT NOT NULL,
-    vullnetar_id INTEGER NULL REFERENCES vullnetare(id));
-CREATE TABLE IF NOT EXISTS kerkesa (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, strehimore_id INTEGER NOT NULL REFERENCES strehimore(id),
-    data TEXT NOT NULL, statusi TEXT NOT NULL, dergese_id INTEGER NULL REFERENCES dergesa(id));
-CREATE TABLE IF NOT EXISTS artikuj_kerkese (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, kerkese_id INTEGER NOT NULL REFERENCES kerkesa(id),
-    ushqim_id INTEGER NOT NULL REFERENCES ushqime(id), sasia REAL NOT NULL);
-SQL);
+        $tabelat = [
+            'CREATE TABLE IF NOT EXISTS ushqime (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                lloji VARCHAR(100) NOT NULL,
+                njesia VARCHAR(20) NOT NULL,
+                cmimi_per_kg DECIMAL(10,2) NOT NULL DEFAULT 0
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS stoqe (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                ushqim_id INT NOT NULL,
+                sasia DECIMAL(10,2) NOT NULL,
+                data_skadences DATE NOT NULL,
+                prag_minimal DECIMAL(10,2) NOT NULL DEFAULT 0,
+                FOREIGN KEY (ushqim_id) REFERENCES ushqime(id)
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS donatore (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                tipi VARCHAR(20) NOT NULL,
+                emri VARCHAR(100) NOT NULL,
+                kontakti VARCHAR(100) NOT NULL,
+                mbiemri VARCHAR(100) NULL,
+                numri_fiskal VARCHAR(50) NULL
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS dhurime (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                donator_id INT NOT NULL,
+                ushqim_id INT NOT NULL,
+                sasia DECIMAL(10,2) NOT NULL,
+                data DATE NOT NULL,
+                FOREIGN KEY (donator_id) REFERENCES donatore(id),
+                FOREIGN KEY (ushqim_id) REFERENCES ushqime(id)
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS strehimore (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                emri VARCHAR(100) NOT NULL,
+                adresa VARCHAR(200) NOT NULL,
+                kapaciteti INT NOT NULL,
+                kontakti VARCHAR(100) NULL
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS qen (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                strehimore_id INT NOT NULL,
+                emri VARCHAR(100) NOT NULL,
+                pesha DECIMAL(6,2) NOT NULL,
+                mosha INT NOT NULL,
+                kushte_te_vecanta VARCHAR(200) NULL,
+                FOREIGN KEY (strehimore_id) REFERENCES strehimore(id)
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS vullnetare (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                emri VARCHAR(100) NOT NULL,
+                telefoni VARCHAR(30) NOT NULL
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS dergesa (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                data DATE NOT NULL,
+                statusi VARCHAR(20) NOT NULL,
+                vullnetar_id INT NULL,
+                FOREIGN KEY (vullnetar_id) REFERENCES vullnetare(id)
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS kerkesa (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                strehimore_id INT NOT NULL,
+                data DATE NOT NULL,
+                statusi VARCHAR(20) NOT NULL,
+                dergese_id INT NULL,
+                FOREIGN KEY (strehimore_id) REFERENCES strehimore(id),
+                FOREIGN KEY (dergese_id) REFERENCES dergesa(id)
+            ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS artikuj_kerkese (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                kerkese_id INT NOT NULL,
+                ushqim_id INT NOT NULL,
+                sasia DECIMAL(10,2) NOT NULL,
+                FOREIGN KEY (kerkese_id) REFERENCES kerkesa(id),
+                FOREIGN KEY (ushqim_id) REFERENCES ushqime(id)
+            ) ENGINE=InnoDB',
+        ];
+        foreach ($tabelat as $sql) {
+            $pdo->exec($sql);
+        }
+    }
+
+    
+    public static function pastro(PDO $pdo): void
+    {
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        foreach (self::TABELAT as $t) {
+            $pdo->exec("TRUNCATE TABLE $t");
+        }
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
     }
 }
