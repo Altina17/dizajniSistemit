@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawRescue</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <h1>PawRescue</h1>
+  <span>Shpërndarja e ushqimit për qentë në strehimore</span>
+  <label class="tok">Tokeni i API-së <input id="token" value="ndrysho-kete-token"></label>
+</header>
+
+<main>
+  <section>
+    <h2>Moduli A: Inventari dhe Dhurimet</h2>
+
+    <div class="card">
+      <h3>Regjistro ushqim</h3>
+      <div class="row">
+        <label>Lloji <input id="u_lloji" placeholder="p.sh. Granula për qen"></label>
+        <label>Njësia <input id="u_njesia" value="kg"></label>
+        <label>Çmimi për kg <input id="u_cmimi" type="number" step="0.01" value="0"></label>
+        <button onclick="shtoUshqim()">Ruaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Regjistro dhurim</h3>
+      <div class="row">
+        <label>Tipi i donatorit
+          <select id="d_tipi" onchange="ndryshoTipin()"><option value="individ">Individ</option><option value="kompani">Kompani</option></select>
+        </label>
+        <label>Emri <input id="d_emri"></label>
+        <label id="l_mbiemri">Mbiemri <input id="d_mbiemri"></label>
+        <label id="l_fiskal" style="display:none">Numri fiskal <input id="d_fiskal"></label>
+        <label>Kontakti <input id="d_kontakti" placeholder="email ose telefon"></label>
+      </div>
+      <div class="row">
+        <label>Ushqimi <select id="d_ushqim" class="sel-ushqim"></select></label>
+        <label>Sasia (kg) <input id="d_sasia" type="number" step="0.1"></label>
+        <label>Skadenca <input id="d_skadenca" type="date"></label>
+        <label>Pragu minimal <input id="d_prag" type="number" step="0.1" value="0"></label>
+        <button onclick="regjistroDhurim()">Ruaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stoku</h3>
+      <table><thead><tr><th>ID</th><th>Ushqimi</th><th>Sasia e disponueshme</th></tr></thead><tbody id="t_stok"></tbody></table>
+      <div class="row" style="margin-top:8px"><button class="dyt" onclick="rifreskoStokun()">Rifresko stokun</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Moduli B: Kërkesat dhe Shpërndarja</h2>
+
+    <div class="card">
+      <h3>Regjistro strehimore</h3>
+      <div class="row">
+        <label>Emri <input id="s_emri"></label>
+        <label>Adresa <input id="s_adresa"></label>
+        <label>Kapaciteti <input id="s_kap" type="number"></label>
+        <label>Kontakti <input id="s_kontakti"></label>
+        <button onclick="shtoStrehimore()">Ruaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Regjistro qen dhe llogarit racionin</h3>
+      <div class="row">
+        <label>Strehimorja <select id="q_streh" class="sel-streh"></select></label>
+        <label>Emri <input id="q_emri"></label>
+        <label>Pesha (kg) <input id="q_pesha" type="number" step="0.1"></label>
+        <label>Mosha <input id="q_mosha" type="number"></label>
+        <label>Kushte të veçanta <input id="q_kushte" placeholder="bosh nëse nuk ka"></label>
+        <button onclick="shtoQen()">Ruaj</button>
+      </div>
+      <table><thead><tr><th>ID</th><th>Qeni</th><th>Racioni ditor</th></tr></thead><tbody id="t_qen"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h3>Krijo kërkesë për ushqim</h3>
+      <div class="row">
+        <label>Strehimorja <select id="k_streh" class="sel-streh"></select></label>
+        <label>Ushqimi <select id="k_ushqim" class="sel-ushqim"></select></label>
+        <label>Sasia (kg) <input id="k_sasia" type="number" step="0.1"></label>
+        <button onclick="krijoKerkese()">Ruaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Kërkesat e hapura dhe dërgesa</h3>
+      <table><thead><tr><th></th><th>ID</th><th>Strehimorja</th><th>Data</th><th>Artikujt</th></tr></thead><tbody id="t_kerkesa"></tbody></table>
+      <div class="row" style="margin-top:8px">
+        <button class="dyt" onclick="rifreskoKerkesat()">Rifresko</button>
+        <button onclick="krijoDergese()">Krijo dërgesë për të zgjedhurat</button>
+      </div>
+      <p class="shenim">Dërgesa krijohet vetëm nëse stoku mjafton për të gjitha kërkesat e zgjedhura.</p>
+    </div>
+
+    <div class="card">
+      <h3>Dërgesat</h3>
+      <table><thead><tr><th>ID</th><th>Statusi</th><th></th></tr></thead><tbody id="t_dergesa"></tbody></table>
+    </div>
+  </section>
+
+  <div id="log" class="card">
+    <h3>Përgjigjet e API-së</h3>
+    <pre id="logu"></pre>
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>
