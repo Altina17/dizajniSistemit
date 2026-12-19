@@ -1,0 +1,87 @@
+* { 
+    box-sizing: border-box; 
+}
+
+body { 
+    margin: 0; font-family: system-ui, Segoe UI, Arial, sans-serif; background: #f4f5f7; color: #222; 
+}
+
+header {
+     background: #2d3e50; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; 
+}
+
+    header h1 { 
+    margin: 0; font-size: 20px; 
+}
+
+header .tok { 
+    margin-left: auto; font-size: 13px; color: #dfe6ee; 
+}
+
+header input {
+     width: 190px; 
+}
+
+    main { 
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 24px; max-width: 1300px; margin: 0 auto; 
+}
+
+@media (max-width: 900px) 
+    { main { grid-template-columns: 1fr; } 
+}
+
+h2 { 
+    margin: 0 0 12px; font-size: 17px; 
+}
+
+.card {
+     background: #fff; border: 1px solid #dcdfe4; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; 
+}
+
+.card h3 { 
+    margin: 0 0 10px; font-size: 14px; color: #2d3e50; 
+}
+
+.row { 
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: flex-end; 
+}
+
+label { 
+    display: flex; flex-direction: column; font-size: 12px; color: #555; gap: 3px; flex: 1; min-width: 110px; 
+}
+
+input, select { 
+    padding: 6px 8px; border: 1px solid #c8ccd2; border-radius: 4px; font-size: 14px; 
+}
+
+button { 
+    padding: 7px 14px; border: 0; border-radius: 4px; background: #2d6cdf; color: #fff; font-size: 14px; cursor: pointer; 
+}
+
+button.dyt { 
+    background: #6b7280; 
+}
+
+table { 
+    width: 100%; border-collapse: collapse; font-size: 13px; 
+}
+
+th, td { 
+    text-align: left; padding: 5px 6px; border-bottom: 1px solid #eee; 
+}
+
+.ok { 
+    color: #166534; } .gab { color: #b91c1c; 
+}
+
+#log { 
+    grid-column: 1 / -1; 
+}
+
+#log pre { 
+    margin: 0; max-height: 220px; overflow: auto; font-size: 12px; background: #fafafa; padding: 8px; border: 1px solid #eee; 
+}
+
+.shenim { 
+    font-size: 12px; color: #666; margin: 4px 0 0; 
+}
