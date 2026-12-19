@@ -7,111 +7,224 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header>
-  <h1>PawRescue</h1>
-  <span>Shpërndarja e ushqimit për qentë në strehimore</span>
-  <label class="tok">Tokeni i API-së <input id="token" value="ndrysho-kete-token"></label>
-</header>
 
-<main>
-  <section>
-    <h2>Moduli A: Inventari dhe Dhurimet</h2>
-
-    <div class="card">
-      <h3>Regjistro ushqim</h3>
-      <div class="row">
-        <label>Lloji <input id="u_lloji" placeholder="p.sh. Granula për qen"></label>
-        <label>Njësia <input id="u_njesia" value="kg"></label>
-        <label>Çmimi për kg <input id="u_cmimi" type="number" step="0.01" value="0"></label>
-        <button onclick="shtoUshqim()">Ruaj</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Regjistro dhurim</h3>
-      <div class="row">
-        <label>Tipi i donatorit
-          <select id="d_tipi" onchange="ndryshoTipin()"><option value="individ">Individ</option><option value="kompani">Kompani</option></select>
-        </label>
-        <label>Emri <input id="d_emri"></label>
-        <label id="l_mbiemri">Mbiemri <input id="d_mbiemri"></label>
-        <label id="l_fiskal" style="display:none">Numri fiskal <input id="d_fiskal"></label>
-        <label>Kontakti <input id="d_kontakti" placeholder="email ose telefon"></label>
-      </div>
-      <div class="row">
-        <label>Ushqimi <select id="d_ushqim" class="sel-ushqim"></select></label>
-        <label>Sasia (kg) <input id="d_sasia" type="number" step="0.1"></label>
-        <label>Skadenca <input id="d_skadenca" type="date"></label>
-        <label>Pragu minimal <input id="d_prag" type="number" step="0.1" value="0"></label>
-        <button onclick="regjistroDhurim()">Ruaj</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Stoku</h3>
-      <table><thead><tr><th>ID</th><th>Ushqimi</th><th>Sasia e disponueshme</th></tr></thead><tbody id="t_stok"></tbody></table>
-      <div class="row" style="margin-top:8px"><button class="dyt" onclick="rifreskoStokun()">Rifresko stokun</button></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Moduli B: Kërkesat dhe Shpërndarja</h2>
-
-    <div class="card">
-      <h3>Regjistro strehimore</h3>
-      <div class="row">
-        <label>Emri <input id="s_emri"></label>
-        <label>Adresa <input id="s_adresa"></label>
-        <label>Kapaciteti <input id="s_kap" type="number"></label>
-        <label>Kontakti <input id="s_kontakti"></label>
-        <button onclick="shtoStrehimore()">Ruaj</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Regjistro qen dhe llogarit racionin</h3>
-      <div class="row">
-        <label>Strehimorja <select id="q_streh" class="sel-streh"></select></label>
-        <label>Emri <input id="q_emri"></label>
-        <label>Pesha (kg) <input id="q_pesha" type="number" step="0.1"></label>
-        <label>Mosha <input id="q_mosha" type="number"></label>
-        <label>Kushte të veçanta <input id="q_kushte" placeholder="bosh nëse nuk ka"></label>
-        <button onclick="shtoQen()">Ruaj</button>
-      </div>
-      <table><thead><tr><th>ID</th><th>Qeni</th><th>Racioni ditor</th></tr></thead><tbody id="t_qen"></tbody></table>
-    </div>
-
-    <div class="card">
-      <h3>Krijo kërkesë për ushqim</h3>
-      <div class="row">
-        <label>Strehimorja <select id="k_streh" class="sel-streh"></select></label>
-        <label>Ushqimi <select id="k_ushqim" class="sel-ushqim"></select></label>
-        <label>Sasia (kg) <input id="k_sasia" type="number" step="0.1"></label>
-        <button onclick="krijoKerkese()">Ruaj</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Kërkesat e hapura dhe dërgesa</h3>
-      <table><thead><tr><th></th><th>ID</th><th>Strehimorja</th><th>Data</th><th>Artikujt</th></tr></thead><tbody id="t_kerkesa"></tbody></table>
-      <div class="row" style="margin-top:8px">
-        <button class="dyt" onclick="rifreskoKerkesat()">Rifresko</button>
-        <button onclick="krijoDergese()">Krijo dërgesë për të zgjedhurat</button>
-      </div>
-      <p class="shenim">Dërgesa krijohet vetëm nëse stoku mjafton për të gjitha kërkesat e zgjedhura.</p>
-    </div>
-
-    <div class="card">
-      <h3>Dërgesat</h3>
-      <table><thead><tr><th>ID</th><th>Statusi</th><th></th></tr></thead><tbody id="t_dergesa"></tbody></table>
-    </div>
-  </section>
-
-  <div id="log" class="card">
-    <h3>Përgjigjet e API-së</h3>
-    <pre id="logu"></pre>
+  
+<div id="hyrja">
+  <div class="hyrja-karta">
+    <div class="logo logo-madh"><span class="putra"></span>PawRescue</div>
+    <p class="nentitull">Shpërndarja e ushqimit për qentë në strehimore</p>
+    <label>Përdoruesi <input id="h_perdoruesi" autocomplete="username" placeholder="admin ose stafi"></label>
+    <label>Fjalëkalimi <input id="h_fjalekalimi" type="password" autocomplete="current-password" onkeydown="if (event.key === 'Enter') hyr()"></label>
+    <button class="btn btn-kryesor btn-plote" onclick="hyr()">Hyr</button>
   </div>
-</main>
+</div>
+
+
+<div id="aplikacioni">
+  <aside class="anesore">
+    <div class="logo"><span class="putra"></span>PawRescue</div>
+    <nav>
+      <button class="nav aktiv" data-faqe="paneli">Paneli</button>
+      <div class="nav-grup">Moduli A · Inventari</div>
+      <button class="nav" data-faqe="ushqimet">Ushqimet dhe stoku</button>
+      <button class="nav vetem-admin" data-faqe="dhurimet">Dhurimet</button>
+      <div class="nav-grup">Moduli B · Shpërndarja</div>
+      <button class="nav" data-faqe="strehimoret">Strehimoret</button>
+      <button class="nav" data-faqe="qente">Qentë dhe racionet</button>
+      <button class="nav" data-faqe="kerkesat">Kërkesat</button>
+      <button class="nav" data-faqe="dergesat">Dërgesat</button>
+    </nav>
+  </aside>
+
+  <div class="permbajtja">
+    <header class="koka">
+      <h1 id="titulli">Paneli</h1>
+      <div class="perdoruesi">
+        <span class="avatar" id="avatar">A</span>
+        <div><div id="info_emri">admin</div><div class="roli" id="info_roli">administrator</div></div>
+        <button class="btn btn-dyte" onclick="dil()">Dil</button>
+      </div>
+    </header>
+
+    <main>
+      
+      <section class="faqe aktive" id="faqe-paneli">
+        <div class="statistikat">
+          <div class="stat"><div class="stat-vlera" id="st_stok">0 kg</div><div class="stat-emri">Ushqim në stok</div></div>
+          <div class="stat"><div class="stat-vlera" id="st_streh">0</div><div class="stat-emri">Strehimore</div></div>
+          <div class="stat"><div class="stat-vlera" id="st_kerk">0</div><div class="stat-emri">Kërkesa të hapura</div></div>
+          <div class="stat"><div class="stat-vlera" id="st_derg">0</div><div class="stat-emri">Dërgesa aktive</div></div>
+        </div>
+        <div class="dy-kolona">
+          <div class="karta">
+            <h2>Kërkesat e hapura</h2>
+            <table><thead><tr><th>ID</th><th>Strehimorja</th><th>Artikujt</th></tr></thead><tbody id="p_kerkesat"></tbody></table>
+          </div>
+          <div class="karta">
+            <h2>Dërgesat aktive</h2>
+            <table><thead><tr><th>ID</th><th>Data</th><th>Statusi</th></tr></thead><tbody id="p_dergesat"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-ushqimet">
+        <div class="karta">
+          <div class="karta-koka">
+            <h2>Ushqimet dhe stoku</h2>
+            <button class="btn btn-kryesor vetem-admin" onclick="hapUshqimin()">+ Shto ushqim</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Lloji</th><th>Njësia</th><th>Çmimi/kg</th><th>Në stok</th><th class="vetem-admin"></th></tr></thead>
+            <tbody id="t_ushqimet"></tbody>
+          </table>
+          <p class="shenim">Stoku nuk përfshin lotet e skaduara. Ushqimi nuk mund të fshihet nëse përdoret në stok, dhurime ose kërkesa.</p>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-dhurimet">
+        <div class="karta forma">
+          <h2>Regjistro dhurim</h2>
+          <div class="rrjete">
+            <label>Tipi i donatorit
+              <select id="d_tipi" onchange="ndryshoTipin()"><option value="individ">Individ</option><option value="kompani">Kompani</option></select>
+            </label>
+            <label>Emri <input id="d_emri"></label>
+            <label id="l_mbiemri">Mbiemri <input id="d_mbiemri"></label>
+            <label id="l_fiskal" class="fshehur">Numri fiskal <input id="d_fiskal"></label>
+            <label>Kontakti <input id="d_kontakti" placeholder="email ose telefon"></label>
+            <label>Ushqimi <select id="d_ushqim" class="sel-ushqim"></select></label>
+            <label>Sasia (kg) <input id="d_sasia" type="number" step="0.1" min="0"></label>
+            <label>Data e skadencës <input id="d_skadenca" type="date"></label>
+            <label>Pragu minimal (kg) <input id="d_prag" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="veprimet"><button class="btn btn-kryesor" onclick="regjistroDhurim()">Regjistro dhurimin</button></div>
+          <p class="shenim">Dhurimi shton një lot të ri në stok. Pas regjistrimit sistemi tregon kërkesat që tani mund të plotësohen.</p>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-strehimoret">
+        <div class="karta">
+          <div class="karta-koka">
+            <h2>Strehimoret</h2>
+            <button class="btn btn-kryesor vetem-admin" onclick="hapStrehimoren()">+ Shto strehimore</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Emri</th><th>Adresa</th><th>Kapaciteti</th><th>Kontakti</th><th class="vetem-admin"></th></tr></thead>
+            <tbody id="t_strehimoret"></tbody>
+          </table>
+          <p class="shenim">Strehimorja nuk mund të fshihet nëse ka qen ose kërkesa.</p>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-qente">
+        <div class="karta">
+          <div class="karta-koka">
+            <h2>Qentë dhe racioni ditor</h2>
+            <button class="btn btn-kryesor" onclick="hapDialog('dlg_qen')">+ Shto qen</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Emri</th><th>Strehimorja</th><th>Pesha</th><th>Mosha</th><th>Kushte të veçanta</th><th>Racioni ditor</th></tr></thead>
+            <tbody id="t_qente"></tbody>
+          </table>
+          <p class="shenim">Racioni: 25 g për çdo kg peshë; +20% për qentë me kushte të veçanta.</p>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-kerkesat">
+        <div class="karta">
+          <div class="karta-koka">
+            <h2>Kërkesat e hapura</h2>
+            <div>
+              <button class="btn btn-dyte vetem-admin" onclick="krijoDergese()">Krijo dërgesë për të zgjedhurat</button>
+              <button class="btn btn-kryesor" onclick="hapDialog('dlg_kerkese')">+ Krijo kërkesë</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th class="vetem-admin"></th><th>ID</th><th>Strehimorja</th><th>Data</th><th>Artikujt</th><th>Statusi</th></tr></thead>
+            <tbody id="t_kerkesat"></tbody>
+          </table>
+          <p class="shenim vetem-admin">Dërgesa krijohet vetëm nëse stoku mjafton për të gjitha kërkesat e zgjedhura.</p>
+        </div>
+      </section>
+
+
+      <section class="faqe" id="faqe-dergesat">
+        <div class="karta">
+          <div class="karta-koka"><h2>Dërgesat</h2></div>
+          <table>
+            <thead><tr><th>ID</th><th>Data</th><th>Statusi</th><th class="vetem-admin"></th></tr></thead>
+            <tbody id="t_dergesat"></tbody>
+          </table>
+          <p class="shenim">Statusi ndryshon vetëm me radhë: e planifikuar → në rrugë → e dorëzuar.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+
+<dialog id="dlg_ushqim">
+  <h2 id="u_titulli">Shto ushqim</h2>
+  <label>Lloji <input id="u_lloji" placeholder="p.sh. Granula për qen"></label>
+  <label>Njësia <input id="u_njesia" value="kg"></label>
+  <label>Çmimi për kg (€) <input id="u_cmimi" type="number" step="0.01" min="0" value="0"></label>
+  <div class="veprimet">
+    <button class="btn btn-dyte" onclick="mbyll('dlg_ushqim')">Anulo</button>
+    <button class="btn btn-kryesor" onclick="ruajUshqimin()">Ruaj</button>
+  </div>
+</dialog>
+
+<dialog id="dlg_strehimore">
+  <h2 id="s_titulli">Shto strehimore</h2>
+  <label>Emri <input id="s_emri"></label>
+  <label>Adresa <input id="s_adresa"></label>
+  <label>Kapaciteti (qen) <input id="s_kap" type="number" min="1"></label>
+  <label>Kontakti <input id="s_kontakti" placeholder="telefon ose email"></label>
+  <div class="veprimet">
+    <button class="btn btn-dyte" onclick="mbyll('dlg_strehimore')">Anulo</button>
+    <button class="btn btn-kryesor" onclick="ruajStrehimoren()">Ruaj</button>
+  </div>
+</dialog>
+
+<dialog id="dlg_qen">
+  <h2>Shto qen</h2>
+  <label>Strehimorja <select id="q_streh" class="sel-streh"></select></label>
+  <label>Emri <input id="q_emri"></label>
+  <label>Pesha (kg) <input id="q_pesha" type="number" step="0.1" min="0"></label>
+  <label>Mosha (vite) <input id="q_mosha" type="number" min="0"></label>
+  <label>Kushte të veçanta <input id="q_kushte" placeholder="bosh nëse nuk ka"></label>
+  <div class="veprimet">
+    <button class="btn btn-dyte" onclick="mbyll('dlg_qen')">Anulo</button>
+    <button class="btn btn-kryesor" onclick="shtoQen()">Ruaj</button>
+  </div>
+</dialog>
+
+<dialog id="dlg_kerkese">
+  <h2>Krijo kërkesë për ushqim</h2>
+  <label>Strehimorja <select id="k_streh" class="sel-streh"></select></label>
+  <label>Ushqimi <select id="k_ushqim" class="sel-ushqim"></select></label>
+  <label>Sasia (kg) <input id="k_sasia" type="number" step="0.1" min="0"></label>
+  <div class="veprimet">
+    <button class="btn btn-dyte" onclick="mbyll('dlg_kerkese')">Anulo</button>
+    <button class="btn btn-kryesor" onclick="krijoKerkese()">Krijo</button>
+  </div>
+</dialog>
+
+<dialog id="dlg_konfirmo">
+  <h2>Konfirmo</h2>
+  <p id="konfirmo_teksti"></p>
+  <div class="veprimet">
+    <button class="btn btn-dyte" onclick="mbyll('dlg_konfirmo')">Anulo</button>
+    <button class="btn btn-rrezik" id="konfirmo_po">Fshi</button>
+  </div>
+</dialog>
+
+<div id="njoftim"></div>
 
 <script src="js/app.js"></script>
 </body>
