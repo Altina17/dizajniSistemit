@@ -26,7 +26,6 @@ final class StokRepository
         return (int) $this->pdo->lastInsertId();
     }
 
-    
     public function lotetDisponueshme(int $ushqimId, DateTimeImmutable $sot): array
     {
         $st = $this->pdo->prepare(
@@ -49,5 +48,30 @@ final class StokRepository
         $st = $this->pdo->prepare('SELECT COALESCE(MAX(prag_minimal), 0) FROM stoqe WHERE ushqim_id = ?');
         $st->execute([$ushqimId]);
         return (float) $st->fetchColumn();
+    }
+
+    public function listoUshqimet(): array
+    {
+        $rreshtat = $this->pdo->query('SELECT * FROM ushqime ORDER BY id')->fetchAll();
+        return array_map(fn (array $r) => new Ushqim($r['lloji'], $r['njesia'], (float) $r['cmimi_per_kg'], (int) $r['id']), $rreshtat);
+    }
+
+    public function gjejUshqim(int $id): ?Ushqim
+    {
+        $st = $this->pdo->prepare('SELECT * FROM ushqime WHERE id = ?');
+        $st->execute([$id]);
+        $r = $st->fetch();
+        return $r ? new Ushqim($r['lloji'], $r['njesia'], (float) $r['cmimi_per_kg'], (int) $r['id']) : null;
+    }
+
+    public function perditesoUshqim(Ushqim $u): void
+    {
+        $this->pdo->prepare('UPDATE ushqime SET lloji = ?, njesia = ?, cmimi_per_kg = ? WHERE id = ?')
+            ->execute([$u->lloji, $u->njesia, $u->cmimiPerKg, $u->id]);
+    }
+
+    public function fshiUshqim(int $id): void
+    {
+        $this->pdo->prepare('DELETE FROM ushqime WHERE id = ?')->execute([$id]);
     }
 }

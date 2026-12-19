@@ -6,16 +6,15 @@ namespace PawRescue\business\inventari;
 use PawRescue\data\inventari\Ushqim;
 use PawRescue\data\inventari\Stok;
 use DateTimeImmutable;
+use PawRescue\common\PawRescueException;
 use PawRescue\common\StokIPamjaftueshemException;
 use PawRescue\data\inventari\StokRepository;
 use PDO;
 use SplObserver;
 use SplSubject;
 
-
 final class InventarService implements InventarServiceInterface, SplSubject
 {
-    /** @var SplObserver[] */
     private array $vezhguesit = [];
     private array $njoftimiFundit = [];
 
@@ -23,7 +22,6 @@ final class InventarService implements InventarServiceInterface, SplSubject
     {
     }
 
-    
     public function attach(SplObserver $observer): void
     {
         $this->vezhguesit[spl_object_id($observer)] = $observer;
@@ -41,14 +39,11 @@ final class InventarService implements InventarServiceInterface, SplSubject
         }
     }
 
-    
     public function njoftimiFundit(): array
     {
         return $this->njoftimiFundit;
     }
 
-    
-    
     public function regjistroUshqim(string $lloji, string $njesia = 'kg', float $cmimiPerKg = 0.0): int
     {
         if (trim($lloji) === '') {
@@ -108,5 +103,40 @@ final class InventarService implements InventarServiceInterface, SplSubject
             $this->njoftimiFundit = ['ushqimId' => $ushqimId, 'mbetja' => $mbetja, 'prag' => $prag];
             $this->notify();
         }
+    }
+
+    public function listoUshqimet(): array
+    {
+        return array_map(fn (Ushqim $u) => [
+            'id' => $u->id,
+            'lloji' => $u->lloji,
+            'njesia' => $u->njesia,
+            'cmimi_per_kg' => $u->cmimiPerKg,
+            'sasia_totale' => $this->sasiaTotale((int) $u->id),
+        ], $this->stoqet->listoUshqimet());
+    }
+
+    public function perditesoUshqim(int $id, string $lloji, string $njesia, float $cmimiPerKg): void
+    {
+        if (trim($lloji) === '') {
+            throw new \InvalidArgumentException('Lloji i ushqimit nuk mund të jetë bosh.');
+        }
+        $this->gjejOseGabim($id);
+        $this->stoqet->perditesoUshqim(new Ushqim($lloji, $njesia, $cmimiPerKg, $id));
+    }
+
+    public function fshiUshqim(int $id): void
+    {
+        $this->gjejOseGabim($id);
+        try {
+            $this->stoqet->fshiUshqim($id);
+        } catch (\PDOException) {
+            throw new PawRescueException("Ushqimi #$id nuk mund të fshihet, sepse përdoret në stok, dhurime ose kërkesa.");
+        }
+    }
+
+    private function gjejOseGabim(int $id): Ushqim
+    {
+        return $this->stoqet->gjejUshqim($id) ?? throw new PawRescueException("Ushqimi #$id nuk ekziston.");
     }
 }
