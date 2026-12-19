@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace PawRescue\business\shperndarje;
 
-use PawRescue\data\inventari\Stok;
 use PawRescue\data\shperndarje\Strehimore;
 use PawRescue\data\shperndarje\Qen;
 use PawRescue\data\shperndarje\ArtikullKerkese;
@@ -26,7 +25,7 @@ final class ShperndarjeService implements ShperndarjeServiceInterface
         private StrehimoreRepository $strehimoret,
         private KerkeseRepository $kerkesat,
         private DergeseRepository $dergesat,
-        private InventarServiceInterface $inventari,   // varësi vetëm nga NDËRFAQJA e modulit A
+        private InventarServiceInterface $inventari,
         private PDO $pdo,
     ) {
     }
@@ -151,5 +150,46 @@ final class ShperndarjeService implements ShperndarjeServiceInterface
     {
         $qen = $this->strehimoret->gjejQen($qenId) ?? throw new PawRescueException("Qeni #$qenId nuk ekziston.");
         return RacionCalculator::per($qen)->racioniDitor($qen);
+    }
+
+    public function listoStrehimoret(): array
+    {
+        return array_map(fn (Strehimore $s) => [
+            'id' => $s->id, 'emri' => $s->emri, 'adresa' => $s->adresa, 'kapaciteti' => $s->kapaciteti, 'kontakti' => $s->kontakti,
+        ], $this->strehimoret->listoStrehimoret());
+    }
+
+    public function perditesoStrehimore(int $id, string $emri, string $adresa, int $kapaciteti, ?string $kontakti = null): void
+    {
+        if ($kapaciteti <= 0) {
+            throw new InvalidArgumentException('Kapaciteti duhet të jetë pozitiv.');
+        }
+        $this->strehimoret->gjejStrehimore($id) ?? throw new PawRescueException("Strehimorja #$id nuk ekziston.");
+        $this->strehimoret->perditesoStrehimore(new Strehimore($emri, $adresa, $kapaciteti, $kontakti, $id));
+    }
+
+    public function fshiStrehimore(int $id): void
+    {
+        $this->strehimoret->gjejStrehimore($id) ?? throw new PawRescueException("Strehimorja #$id nuk ekziston.");
+        try {
+            $this->strehimoret->fshiStrehimore($id);
+        } catch (\PDOException) {
+            throw new PawRescueException("Strehimorja #$id nuk mund të fshihet, sepse ka qen ose kërkesa.");
+        }
+    }
+
+    public function listoQente(): array
+    {
+        return array_map(fn (Qen $q) => [
+            'id' => $q->id, 'strehimore_id' => $q->strehimoreId, 'emri' => $q->emri, 'pesha' => $q->pesha,
+            'mosha' => $q->mosha, 'kushte' => $q->kushteTeVecanta, 'racioni' => RacionCalculator::per($q)->racioniDitor($q),
+        ], $this->strehimoret->listoQente());
+    }
+
+    public function listoDergesat(): array
+    {
+        return array_map(fn (Dergese $d) => [
+            'id' => $d->id, 'data' => $d->data->format('Y-m-d'), 'statusi' => $d->statusi, 'vullnetar_id' => $d->vullnetarId,
+        ], $this->dergesat->listoDergesat());
     }
 }

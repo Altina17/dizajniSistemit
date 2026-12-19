@@ -45,4 +45,31 @@ final class ShperndarjeController
     {
         return ['qen_id' => $qenId, 'gram_ne_dite' => $this->sherbimi->llogaritRacionin($qenId)];
     }
+
+    public function strehimoret(): array
+    {
+        return $this->sherbimi->listoStrehimoret();
+    }
+
+    public function perditesoStrehimore(int $id, array $te): array
+    {
+        $this->sherbimi->perditesoStrehimore($id, $te['emri'], $te['adresa'], (int) $te['kapaciteti'], $te['kontakti'] ?? null);
+        return ['mesazhi' => "Strehimorja #$id u përditësua."];
+    }
+
+    public function fshiStrehimore(int $id): array
+    {
+        $this->sherbimi->fshiStrehimore($id);
+        return ['mesazhi' => "Strehimorja #$id u fshi."];
+    }
+
+    public function qente(): array
+    {
+        return $this->sherbimi->listoQente();
+    }
+
+    public function dergesat(): array
+    {
+        return $this->sherbimi->listoDergesat();
+    }
 }

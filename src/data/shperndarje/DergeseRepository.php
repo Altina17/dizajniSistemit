@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PawRescue\data\shperndarje;
 
+use DateTimeImmutable;
 use PDO;
 
 final class DergeseRepository
@@ -35,5 +36,13 @@ final class DergeseRepository
     {
         $this->pdo->prepare('INSERT INTO vullnetare (emri, telefoni) VALUES (?, ?)')->execute([$v->emri, $v->telefoni]);
         return (int) $this->pdo->lastInsertId();
+    }
+
+    public function listoDergesat(): array
+    {
+        return array_map(
+            fn (array $r) => new Dergese(new DateTimeImmutable($r['data']), $r['statusi'], $r['vullnetar_id'] !== null ? (int) $r['vullnetar_id'] : null, (int) $r['id']),
+            $this->pdo->query('SELECT * FROM dergesa ORDER BY id')->fetchAll()
+        );
     }
 }
