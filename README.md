@@ -6,7 +6,7 @@ Projekt për lëndën **Dizajni i Sistemit të Softuerit**, Kolegji UBT, 2026.
 
 ## Dokumentet
 
-- [Modeli konceptual](docs/modeliKonceptual.pdf) (burimi: `docs/Modeli_Konceptual.puml`)
+- [Modeli konceptual](docs/Modeli_Konceptual.puml) (burimi: `docs/Modeli_Konceptual.puml`)
 - [SAD: Dokumenti i arkitekturës së softuerit](docs/sadDocument.pdf)
 - [DDD: Dokumenti i dizajnit të detajuar](docs/DDD-document.pdf)
 
