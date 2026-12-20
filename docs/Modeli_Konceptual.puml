@@ -1,103 +1,27 @@
 @startuml
 title PawRescue - Modeli konceptual
-skinparam monochrome true
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-hide circle
-
-class Perdorues {
-  id : PerdoruesId
-  emri : String
-  email : String
-  telefoni : String
-  roli : RolType
-}
-class DonatorIndividual {
-  mbiemri : String
-}
-class DonatorKompani {
-  numriFiskal : String
-}
-class PaneliIKontrollit
-class PawRescue {
-  modaliteti : ModalitetType = normal
-}
-class Strehimore {
-  id : StrehimoreId
-  emri : String
-  adresa : String
-  qyteti : String
-  numriQenve : WholeNumber
-  verifikuar : Boolean = false
-}
-class Dhurate {
-  id : DhurateId
-  llojiUshqimit : UshqimType
-  sasiaKg : Decimal
-  data : Date
-  statusi : Status = premtuar
-}
-class Njoftim {
-  id : NjoftimId
-  mesazhi : String
-  lloji : NjoftimType
-  dataDergimit : DateTime
-  lexuar : Boolean = false
-}
-class Konfigurimi
-class ArtikullInventari {
-  id : ArtikullId
-  llojiUshqimit : UshqimType
-  sasiaNeStok : Decimal = 0
-  praguMinimalKg : Decimal
-  dataSkadimit : Date
-  lokacioni : String
-}
-class Kerkese {
-  id : KerkeseId
-  llojiUshqimit : UshqimType
-  sasiaKg : Decimal
-  sasiaPlotesuarKg : Decimal = 0
-  urgjenca : Nivel = mesme
-  statusi : Status = hapur
-}
-class Shperndarje {
-  id : ShperndarjeId
-  data : Date
-  sasiaKg : Decimal
-  menyraDergeses : DergesaType
-  statusi : Status = planifikuar
-}
-class Depo {
-  id : DepoId
-  emri : String
-  adresa : String
-  kapacitetiKg : Decimal
-}
-class Raport {
-  id : RaportId
-  periudhaFillim : Date
-  periudhaMbarim : Date
-  totaliKg : Decimal
-}
-
+package "PawRescue Conceptual Model" {
+class Perdorues { id : PerdoruesId\nemri : String\nemail : String\ntelefoni : String\nroli : RolType }
+class DonatorIndividual { mbiemri : String }
+class DonatorKompani { numriFiskal : String }
+class PawRescue { modaliteti : ModalitetType = normal }
+class Strehimore { id : StrehimoreId\nemri : String\nadresa : String\nqyteti : String\nnumriQenve : WholeNumber\nverifikuar : Boolean = false }
+class Dhurate { id : DhurateId\nllojiUshqimit : UshqimType\nsasiaKg : Decimal\ndata : Date\nstatusi : Status = premtuar }
+class Njoftim { id : NjoftimId\nmesazhi : String\nlloji : NjoftimType\ndataDergimit : DateTime\nlexuar : Boolean = false }
+class Kerkese { id : KerkeseId\nllojiUshqimit : UshqimType\nsasiaKg : Decimal\nsasiaPlotesuarKg : Decimal = 0\nurgjenca : Nivel = mesme\nstatusi : Status = hapur }
+class ArtikullInventari { id : ArtikullId\nllojiUshqimit : UshqimType\nsasiaNeStok : Decimal = 0\npraguMinimalKg : Decimal\ndataSkadimit : Date\nlokacioni : String }
+class Shperndarje { id : ShperndarjeId\ndata : Date\nsasiaKg : Decimal\nmenyraDergeses : DergesaType\nstatusi : Status = planifikuar }
 Perdorues <|-- DonatorIndividual
 Perdorues <|-- DonatorKompani
-
-Perdorues "*" -- "1" PaneliIKontrollit : ndervepron me
-PaneliIKontrollit "1" -- "1" PawRescue : kontrollon
+Perdorues "*" -- "1" PawRescue : ndervepron me
 PawRescue "1" -- "*" Strehimore : regjistron
-PawRescue "1" -- "*" Kerkese : menaxhon
 Strehimore "1" -- "*" Kerkese : publikon
 Strehimore "0..1" -- "1..*" Perdorues : perfaqeson
 Perdorues "1" -- "*" Dhurate : jep
 Perdorues "1" -- "*" Njoftim : merr
 Dhurate "*" -- "1" ArtikullInventari : shton ne
-Njoftim "*" -- "1" Konfigurimi : cakton rregullat
-ArtikullInventari "1..*" -- "1" Konfigurimi : cakton pragun e stokut
 Njoftim "*" -- "1" Shperndarje : lajmeron per
 Kerkese "1" -- "*" Shperndarje : plotesohet me
 ArtikullInventari "1" -- "*" Shperndarje : furnizon
-ArtikullInventari "*" -- "1" Depo : ruan
-Shperndarje "*" -- "1" Raport : permban
+}
 @enduml
