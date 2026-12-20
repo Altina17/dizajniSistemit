@@ -18,7 +18,7 @@ Renditja e punës: modeli konceptual → SAD → DDD → kodi.
 |---|---|---|---|
 | Altina Rramanaj | `Altina17` | **A: Inventari dhe Dhurimet** | `presentation/inventari`: `InventarController`<br>`business/inventari`: `InventarService`, `InventarServiceInterface`, `DhurimService`, `DonatorFactory`, `NjoftimStokuObserver`<br>`data/inventari`: `StokRepository`, `DhurimRepository`, `Ushqim`, `Stok`, `Donator`, `DonatorIndividual`, `DonatorKompani`, `Dhurim` |
 | Anita Fetahu | `anita065` | **B: Kërkesat dhe Shpërndarja** | `presentation/shperndarje`: `ShperndarjeController`<br>`business/shperndarje`: `ShperndarjeService`, `ShperndarjeServiceInterface`, `RacionCalculator`, `RacionStrategy`, `RacionSipasPeshes`, `RacionKushteTeVecanta`<br>`data/shperndarje`: `StrehimoreRepository`, `KerkeseRepository`, `DergeseRepository`, `Strehimore`, `Qen`, `Kerkese`, `ArtikullKerkese`, `Dergese`, `Vullnetar` |
-| Të dy | | Puna e përbashkët | `common/` (`Config`, `Database`, `Auth`, përjashtimet), `config/`, `src/bootstrap.php`, `public/index.php`, `tests/`, `bin/demo.php` |
+| Të dy | | Puna e përbashkët | `common/` (`Config`, `Database`, përjashtimet), `config/`, `src/bootstrap.php`, `public/index.php`, `tests/`, `bin/demo.php` |
 
 ## Stili arkitekturor
 
@@ -39,7 +39,7 @@ Modulet komunikojnë vetëm përmes ndërfaqeve:
 
 ```
 docs/       modeli konceptual, SAD, DDD
-config/     config.php (lidhja me bazën, tokeni)
+config/     config.php (lidhja me MySQL)
 public/     index.php (pika hyrëse e API-së)
 src/
   presentation/  inventari/  shperndarje/
@@ -61,21 +61,17 @@ php bin/demo.php                   # skenari i plotë në terminal
 php -S localhost:8000 -t public    # API-ja
 ```
 
-Çdo kërkesë te API-ja kërkon header-in `X-Api-Token` (vlera te `config/config.php`). Shembull:
-
-```bash
-curl -H "X-Api-Token: ndrysho-kete-token" http://localhost:8000/kerkesa/te-hapura
-```
+Ndërfaqja hapet te `http://localhost:8000/app.html`. Të dhënat ruhen në databazën MySQL `pawrescue` (lidhja te `config/config.php`).
 
 | Metoda | Rruga | Moduli |
 |---|---|---|
-| POST | `/ushqime` | A |
+| GET, POST | `/ushqime` | A |
+| PUT, DELETE | `/ushqime/{id}` | A |
 | POST | `/dhurime` | A |
-| GET | `/stok/{id}` | A |
-| POST | `/strehimore` | B |
-| POST | `/qen` | B |
-| GET | `/qen/{id}/racion` | B |
+| GET, POST | `/strehimore` | B |
+| PUT, DELETE | `/strehimore/{id}` | B |
 | POST | `/kerkesa` | B |
 | GET | `/kerkesa/te-hapura` | B |
+| GET | `/dergesa` | B |
 | POST | `/dergese` | B |
 | POST | `/dergese/{id}/status` | B |
